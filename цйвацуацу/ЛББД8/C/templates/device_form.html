@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}{{ 'Новая техника' if new else 'Изменение' }}{% endblock %}{% block body %}
+<h1>{{ 'Постановка техники на учёт' if new else 'Изменение карточки' }}</h1><p class="sub">Поля со звёздочкой обязательны</p>
+<form class="card form2" method="post"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<div><label>Инвентарный номер *</label><input name="inv_no" value="{{ d.inv_no or '' }}" required></div>
+<div><label>Наименование *</label><input name="title" value="{{ d.title or '' }}" required></div>
+<div><label>Категория</label><select name="category_id"><option value="">—</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if d.category_id|string==c.id|string }}>{{ c.title }}</option>{% endfor %}</select></div>
+<div><label>Помещение</label><select name="room_id"><option value="">—</option>{% for r in rooms %}<option value="{{ r.id }}" {{ 'selected' if d.room_id|string==r.id|string }}>{{ r.code }} · {{ r.title }}</option>{% endfor %}</select></div>
+<div><label>Модель</label><input name="model" value="{{ d.model or '' }}"></div>
+<div><label>Серийный номер</label><input name="serial" value="{{ d.serial or '' }}"></div>
+<div><label>Материально ответственный</label><select name="holder_id"><option value="">—</option>{% for p in people %}<option value="{{ p.id }}" {{ 'selected' if d.holder_id|string==p.id|string }}>{{ p.full_name }}</option>{% endfor %}</select></div>
+<div><label>Статус</label><select name="status">{% for k,v in STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if d.status==k }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label>Дата покупки</label><input type="date" name="bought_on" value="{{ d.bought_on or '' }}"></div>
+<div><label>Стоимость, ₽</label><input name="price" value="{{ d.price if d.price is not none else '' }}"></div>
+<div class="full"><label>Примечание</label><textarea name="note" rows="3">{{ d.note or '' }}</textarea></div>
+<div class="full" style="margin-top:14px"><button class="btn">Сохранить</button> <a class="btn sec" href="{{ url_for('device_view', did=d.id) if not new else url_for('devices') }}">Отмена</a></div></form>
+{% endblock %}

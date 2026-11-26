@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ТехПаспорт{% endblock %} — ТехПаспорт</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>document.documentElement.dataset.theme=localStorage.getItem('tp-theme')||'light'</script></head>
+<body>{% set ep = request.endpoint %}
+<div class="layout">
+<aside class="side">
+  <div class="logo"><i>ТП</i> ТехПаспорт</div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'on' if ep=='dashboard' }}">▦ Обзор</a>
+    <a href="{{ url_for('devices') }}" class="{{ 'on' if ep and ep.startswith('device') }}">🖥 Техника</a>
+    <a href="{{ url_for('tickets') }}" class="{{ 'on' if ep and ep.startswith('ticket') }}">🛠 Заявки</a>
+    {% if user.role == 'admin' %}
+    <div class="sep">Администрирование</div>
+    <a href="{{ url_for('dicts') }}" class="{{ 'on' if ep=='dicts' }}">☰ Справочники</a>
+    <a href="{{ url_for('users') }}" class="{{ 'on' if ep=='users' }}">👥 Пользователи</a>
+    <a href="{{ url_for('audit') }}" class="{{ 'on' if ep=='audit' }}">📋 Журнал</a>
+    <a href="{{ url_for('backup') }}" class="{{ 'on' if ep and ep.startswith('backup') }}">💾 Резерв и сервис</a>
+    {% endif %}
+  </nav>
+  <div class="me"><b>{{ user.full_name }}</b><span class="role">{{ ROLES[user.role] }}</span><br><br>
+    <button class="theme" onclick="var t=document.documentElement.dataset.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('tp-theme',t)">◐ Тема</button>
+    <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="theme">Выйти</button></form></div>
+</aside>
+<main class="main">
+  {% for cat, m in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main></div></body></html>

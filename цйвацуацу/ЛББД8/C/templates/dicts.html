@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Справочники{% endblock %}{% block body %}
+<h1>Справочники</h1><p class="sub">Категории техники и помещения</p>
+<div class="grid g2"><div class="card"><h3>Категории</h3>
+<form method="post" style="display:flex;gap:8px"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="kind" value="cat"><input name="title" placeholder="Новая категория" required><button class="btn">Добавить</button></form>
+<table style="margin-top:10px">{% for c in cats %}<tr><td>{{ c.title }}</td><td class="muted">{{ c.n }} шт.</td><td class="right"><form class="inl" method="post" action="{{ url_for('dict_delete', kind='cat', rid=c.id) }}" onsubmit="return confirm('Удалить категорию?')"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn del sm">Удалить</button></form></td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Помещения</h3>
+<form method="post" style="display:grid;grid-template-columns:90px 1fr auto;gap:8px"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="kind" value="room"><input name="code" placeholder="Номер" required><input name="title" placeholder="Название" required><button class="btn">Добавить</button></form>
+<table style="margin-top:10px">{% for r in rooms %}<tr><td><b>{{ r.code }}</b></td><td>{{ r.title }}</td><td class="muted">{{ r.n }} шт.</td><td class="right"><form class="inl" method="post" action="{{ url_for('dict_delete', kind='room', rid=r.id) }}" onsubmit="return confirm('Удалить помещение?')"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn del sm">Удалить</button></form></td></tr>{% endfor %}</table></div></div>
+{% endblock %}

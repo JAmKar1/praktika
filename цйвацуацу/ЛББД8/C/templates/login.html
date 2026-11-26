@@ -1,0 +1,9 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Вход — ТехПаспорт</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<div class="auth"><section class="hero"><h1>ТехПаспорт</h1><p>Информационная система учёта техники в техникуме: карточки оборудования, заявки на ремонт, резервное копирование.</p></section>
+<section class="box"><div><h1>Вход</h1><p class="sub">Введите логин и пароль</p>
+{% for cat, m in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+<form method="post"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label>Логин</label><input name="login" autofocus required><label>Пароль</label><input name="password" type="password" required>
+<br><br><button class="btn" style="width:100%">Войти</button></form>
+<p class="hint">Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p></div></section></div></body></html>

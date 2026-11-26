@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Новая заявка{% endblock %}{% block body %}
+<h1>Заявка на ремонт</h1><p class="sub">Опишите, что случилось с техникой</p>
+<form class="card" method="post" style="max-width:640px"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<label>Техника *</label><select name="device_id" required><option value="">— выберите —</option>{% for d in devs %}<option value="{{ d.id }}" {{ 'selected' if pre==d.id }}>{{ d.inv_no }} · {{ d.title }}{% if d.code %} ({{ d.code }}){% endif %}</option>{% endfor %}</select>
+<label>Приоритет</label><select name="priority">{% for k,v in PRIORITIES.items() %}<option value="{{ k }}" {{ 'selected' if k=='normal' }}>{{ v }}</option>{% endfor %}</select>
+<label>Описание неисправности * (не менее 5 символов)</label><textarea name="problem" rows="5" required></textarea>
+<br><button class="btn">Отправить заявку</button> <a class="btn sec" href="{{ url_for('tickets') }}">Отмена</a></form>
+{% endblock %}

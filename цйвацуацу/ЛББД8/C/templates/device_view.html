@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}{{ d.inv_no }}{% endblock %}{% block body %}
+<div class="top"><div><h1>{{ d.title }} <span class="badge s-{{ d.status }}">{{ STATUSES[d.status] }}</span></h1><p class="sub" style="margin:0">Инвентарный номер {{ d.inv_no }}</p></div>
+<div>{% if d.status != 'written_off' %}<a class="btn warn" href="{{ url_for('ticket_new', device=d.id) }}">Заявка на ремонт</a>{% endif %}
+{% if user.role != 'employee' %} <a class="btn" href="{{ url_for('device_edit', did=d.id) }}">Изменить</a>{% endif %}</div></div>
+<div class="grid g2"><div class="card"><h3>Паспорт техники</h3><dl class="kv">
+<dt>Категория</dt><dd>{{ d.cat or '—' }}</dd><dt>Модель</dt><dd>{{ d.model or '—' }}</dd><dt>Серийный номер</dt><dd>{{ d.serial or '—' }}</dd>
+<dt>Помещение</dt><dd>{{ d.room_code or '—' }}{% if d.room_title %} · {{ d.room_title }}{% endif %}</dd><dt>Ответственный</dt><dd>{{ d.holder or '—' }}</dd>
+<dt>Дата покупки</dt><dd>{{ d.bought_on or '—' }}</dd><dt>Стоимость</dt><dd>{{ '{:,.0f}'.format(d.price).replace(',', ' ') ~ ' ₽' if d.price is not none else '—' }}</dd>
+<dt>Примечание</dt><dd>{{ d.note or '—' }}</dd></dl>
+{% if user.role != 'employee' %}<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<form method="post" action="{{ url_for('device_status', did=d.id) }}" style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<div><label style="margin:0">Статус</label><select name="status">{% for k,v in STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if d.status==k }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label style="margin:0">Переместить в</label><select name="room_id"><option value="{{ d.room_id or '' }}">— не менять —</option>{% for r in rooms_all %}<option value="{{ r.id }}">{{ r.code }} · {{ r.title }}</option>{% endfor %}</select></div>
+<button class="btn">Применить</button></form>{% endif %}</div>
+<div class="card"><h3>История изменений</h3><ul class="tl">{% for h in history %}<li><b>{{ h.action }}</b>{% if h.details %} — {{ h.details }}{% endif %}<small>{{ h.at|dt }} · {{ h.full_name or 'система' }}</small></li>{% endfor %}</ul></div></div>
+<div class="card"><h3>Заявки на ремонт</h3>{% if tix %}<table><tr><th>№</th><th>Дата</th><th>Автор</th><th>Описание</th><th>Статус</th></tr>
+{% for t in tix %}<tr><td>{{ t.id }}</td><td>{{ t.created_at[:10] }}</td><td>{{ t.author }}</td><td>{{ t.problem }}{% if t.reply %}<br><small class="muted">Ответ: {{ t.reply }}</small>{% endif %}</td><td><span class="badge t-{{ t.status }}">{{ TICKET_STATUSES[t.status] }}</span></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Заявок не было.</p>{% endif %}</div>
+{% endblock %}

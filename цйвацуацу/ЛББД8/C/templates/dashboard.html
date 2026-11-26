@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Обзор{% endblock %}{% block body %}
+<div class="top"><div><h1>Обзор</h1><p class="sub" style="margin:0">Сводка по технике техникума</p></div>
+<a class="btn warn" href="{{ url_for('ticket_new') }}">+ Заявка на ремонт</a></div>
+<div class="grid g4" style="margin-bottom:18px">
+<div class="stat"><small>Техники на учёте</small><div>{{ s.total }}</div></div>
+<div class="stat a"><small>На ремонте</small><div>{{ s.repair }}</div></div>
+<div class="stat b"><small>На складе</small><div>{{ s.stored }}</div></div>
+<div class="stat r"><small>Открытых заявок</small><div>{{ s.open_t }}</div></div></div>
+<div class="grid g2">
+<div class="card"><h3>Техника по категориям</h3>{% for r in by_cat %}
+<div class="row"><span>{{ r.title }}</span><b>{{ r.n }}</b></div><div class="bar"><i style="width:{{ (r.n / maxcat * 100)|round }}%"></i></div>{% endfor %}</div>
+<div class="card"><h3>Где больше всего техники</h3>{% for r in by_room %}
+<div class="row"><span>{{ r.code }} · {{ r.title }}</span><b>{{ r.n }}</b></div><div class="bar"><i style="width:{{ (r.n / maxroom * 100)|round }}%"></i></div>{% endfor %}</div></div>
+<div class="card"><h3>Активные заявки</h3>
+{% if last %}<table><tr><th>№</th><th>Техника</th><th>Проблема</th><th>Приоритет</th><th>Статус</th></tr>
+{% for t in last %}<tr><td>{{ t.id }}</td><td><a href="{{ url_for('device_view', did=t.device_id) }}">{{ t.inv_no }}</a> {{ t.dtitle }}</td><td>{{ t.problem }}</td>
+<td class="p-{{ t.priority }}">{{ PRIORITIES[t.priority] }}</td><td><span class="badge t-{{ t.status }}">{{ TICKET_STATUSES[t.status] }}</span></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Открытых заявок нет.</p>{% endif %}
+{% if user.role != 'employee' %}<p class="muted" style="margin:12px 0 0">Балансовая стоимость техники на учёте: <b>{{ '{:,.0f}'.format(s.value).replace(',', ' ') }} ₽</b></p>{% endif %}</div>
+{% endblock %}

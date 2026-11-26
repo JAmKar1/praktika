@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Пользователи{% endblock %}{% block body %}
+<h1>Пользователи</h1><p class="sub">Учётные записи и роли</p>
+<form class="card" method="post" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end"><input type="hidden" name="_csrf" value="{{ csrf }}">
+<div><label style="margin:0">ФИО</label><input name="full_name" required></div><div><label style="margin:0">Логин</label><input name="login" required></div>
+<div><label style="margin:0">Пароль</label><input name="password" type="password" required></div>
+<div><label style="margin:0">Роль</label><select name="role">{% for k,v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if k=='employee' }}>{{ v }}</option>{% endfor %}</select></div><button class="btn">Создать</button></form>
+<div class="card" style="padding:8px 12px"><table><tr><th>ФИО</th><th>Логин</th><th>Роль</th><th>Новый пароль</th><th></th></tr>
+{% for u in rows %}<tr><td>{{ u.full_name }}</td><td>{{ u.login }}</td>
+<td>{% if u.id==user.id %}<span class="badge">{{ ROLES[u.role] }} (вы)</span>{% else %}<form method="post" action="{{ url_for('user_edit', uid=u.id) }}" style="display:flex;gap:6px"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="act" value="role"><select name="role" onchange="this.form.submit()">{% for k,v in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if u.role==k }}>{{ v }}</option>{% endfor %}</select></form>{% endif %}</td>
+<td>{% if u.id!=user.id %}<form method="post" action="{{ url_for('user_edit', uid=u.id) }}" style="display:flex;gap:6px"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="act" value="pw"><input name="password" type="password" placeholder="от 6 символов"><button class="btn sm">OK</button></form>{% endif %}</td>
+<td class="right">{% if u.id!=user.id %}<form class="inl" method="post" action="{{ url_for('user_edit', uid=u.id) }}" onsubmit="return confirm('Удалить пользователя вместе с его заявками?')"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="act" value="del"><button class="btn del sm">Удалить</button></form>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

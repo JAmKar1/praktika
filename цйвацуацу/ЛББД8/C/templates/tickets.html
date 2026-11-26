@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Заявки{% endblock %}{% block body %}
+<div class="top"><div><h1>Заявки на ремонт</h1><p class="sub" style="margin:0">{{ 'Ваши заявки' if user.role=='employee' else 'Все заявки сотрудников' }}</p></div><a class="btn warn" href="{{ url_for('ticket_new') }}">+ Новая заявка</a></div>
+<p class="chips"><a href="{{ url_for('tickets') }}" class="{{ 'on' if not st }}">Все</a>{% for k,v in TICKET_STATUSES.items() %}<a href="{{ url_for('tickets', st=k) }}" class="{{ 'on' if st==k }}">{{ v }}</a>{% endfor %}</p>
+<div class="card" style="padding:8px 12px"><table><tr><th>№</th><th>Техника</th><th>Неисправность</th><th>Автор</th><th>Приоритет</th><th>Статус / ответ</th></tr>
+{% for t in rows %}<tr><td>{{ t.id }}<br><small class="muted">{{ t.created_at[:10] }}</small></td>
+<td><a href="{{ url_for('device_view', did=t.device_id) }}"><b>{{ t.inv_no }}</b></a><br><small class="muted">{{ t.dtitle }}</small></td><td>{{ t.problem }}</td><td>{{ t.author }}</td>
+<td class="p-{{ t.priority }}">{{ PRIORITIES[t.priority] }}</td>
+<td>{% if user.role != 'employee' %}<form method="post" action="{{ url_for('ticket_update', tid=t.id) }}" style="display:grid;gap:6px;min-width:230px"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="back" value="{{ st }}">
+<select name="status">{% for k,v in TICKET_STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if t.status==k }}>{{ v }}</option>{% endfor %}</select>
+<input name="reply" value="{{ t.reply or '' }}" placeholder="Комментарий сотруднику"><button class="btn sm">Сохранить</button></form>
+{% else %}<span class="badge t-{{ t.status }}">{{ TICKET_STATUSES[t.status] }}</span>{% if t.reply %}<br><small class="muted">{{ t.reply }}</small>{% endif %}
+{% if t.status=='new' %}<form class="inl" method="post" action="{{ url_for('ticket_delete', tid=t.id) }}" onsubmit="return confirm('Удалить заявку?')"><input type="hidden" name="_csrf" value="{{ csrf }}"> <button class="btn del sm">Отозвать</button></form>{% endif %}{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">Заявок нет</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Журнал{% endblock %}{% block body %}
+<h1>Журнал действий</h1><p class="sub">Последние 300 записей</p>
+<div class="card" style="padding:8px 12px"><table><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Подробности</th></tr>
+{% for a in rows %}<tr><td>{{ a.at|dt }}</td><td>{{ a.full_name or '—' }}</td><td>{{ a.action }}</td><td class="muted">{{ a.details }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Техника{% endblock %}{% block body %}
+<div class="top"><div><h1>Техника</h1><p class="sub" style="margin:0">Найдено записей: {{ total }}</p></div>
+<div>{% if user.role != 'employee' %}<a class="btn sec" href="{{ url_for('devices_csv', **args) }}">Экспорт CSV</a> <a class="btn" href="{{ url_for('device_new') }}">+ Добавить технику</a>{% endif %}</div></div>
+<form class="card filters" method="get">
+<div><label>Поиск</label><input name="q" value="{{ args.q or '' }}" placeholder="номер, название, модель, серийный номер"></div>
+<div><label>Категория</label><select name="cat"><option value="">Все</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if args.cat|string==c.id|string }}>{{ c.title }}</option>{% endfor %}</select></div>
+<div><label>Помещение</label><select name="room"><option value="">Все</option>{% for r in rooms %}<option value="{{ r.id }}" {{ 'selected' if args.room|string==r.id|string }}>{{ r.code }}</option>{% endfor %}</select></div>
+<div><label>Статус</label><select name="st"><option value="">Любой</option>{% for k,v in STATUSES.items() %}<option value="{{ k }}" {{ 'selected' if args.st==k }}>{{ v }}</option>{% endfor %}</select></div>
+<div><label>Сортировка</label><select name="sort">{% for k,v in [('inv','По номеру'),('title','По названию'),('date','Сначала новые'),('price','По цене')] %}<option value="{{ k }}" {{ 'selected' if args.sort==k }}>{{ v }}</option>{% endfor %}</select></div>
+<button class="btn">Найти</button></form>
+<div class="card" style="padding:8px 12px"><table>
+<tr><th>Инв. номер</th><th>Наименование</th><th>Категория</th><th>Помещение</th><th>Ответственный</th><th>Статус</th>{% if user.role=='admin' %}<th></th>{% endif %}</tr>
+{% for d in rows %}<tr><td><a href="{{ url_for('device_view', did=d.id) }}"><b>{{ d.inv_no }}</b></a></td>
+<td>{{ d.title }}<br><small class="muted">{{ d.model or '' }}</small></td><td>{{ d.cat or '—' }}</td><td>{{ d.room_code or '—' }}</td><td>{{ d.holder or '—' }}</td>
+<td><span class="badge s-{{ d.status }}">{{ STATUSES[d.status] }}</span></td>
+{% if user.role=='admin' %}<td class="right"><form class="inl" method="post" action="{{ url_for('device_delete', did=d.id) }}" onsubmit="return confirm('Удалить запись {{ d.inv_no }}? Восстановить её будет нельзя.')"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn del sm" title="Удалить">Удалить</button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="7" class="muted">Ничего не найдено</td></tr>{% endfor %}</table></div>
+<div class="pager">Страница:{% for p in range(1, pages+1) %}{% if p==page %}<b>{{ p }}</b>{% else %}<a href="{{ url_for('devices', page=p, **args) }}">{{ p }}</a>{% endif %}{% endfor %}</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Резерв и сервис{% endblock %}{% block body %}
+<h1>Резервное копирование и обслуживание</h1><p class="sub">Файл базы данных: {{ '%.1f'|format(dbsize) }} КБ</p>
+<div class="card"><h3>Операции</h3><div style="display:flex;gap:10px;flex-wrap:wrap">
+<form method="post" action="{{ url_for('backup_create') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn">💾 Создать резервную копию</button></form>
+<form method="post" action="{{ url_for('backup_check') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn sec">Проверить целостность</button></form>
+<form method="post" action="{{ url_for('backup_vacuum') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn sec">Оптимизировать (VACUUM)</button></form></div></div>
+<div class="grid" style="grid-template-columns:1.3fr 1fr"><div class="card"><h3>Резервные копии</h3>{% if items %}<table><tr><th>Файл</th><th>Создана</th><th>КБ</th><th></th></tr>
+{% for b in items %}<tr><td>{{ b.name }}</td><td>{{ b.at }}</td><td>{{ '%.0f'|format(b.size) }}</td><td class="right" style="white-space:nowrap">
+<a class="btn sec sm" href="{{ url_for('backup_download', name=b.name) }}">Скачать</a>
+<form class="inl" method="post" action="{{ url_for('backup_restore', name=b.name) }}" onsubmit="return confirm('Восстановить базу из этой копии? Данные, внесённые позже, будут потеряны.')"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="btn warn sm">Восстановить</button></form></td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Копий пока нет.</p>{% endif %}</div>
+<div class="card"><h3>Журнал обслуживания</h3>{% if journal %}<table><tr><th>Дата</th><th>Работа</th><th>Результат</th></tr>
+{% for j in journal %}<tr><td style="white-space:nowrap">{{ j.at|dt }}</td><td>{{ j.kind }}</td><td class="muted">{{ j.result }}</td></tr>{% endfor %}</table>{% else %}<p class="muted">Записей нет.</p>{% endif %}</div></div>
+{% endblock %}
