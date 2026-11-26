@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Отчёты — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Отчёты</h1>
+<p class="page-subtitle">Полная стоимость заказов и выгрузка данных в CSV</p>
+
+<div class="card">
+    <h2>Выгрузка в CSV</h2>
+    <div class="operations">
+        <a href="{{ url_for('export_report', report_type='orders_cost') }}" class="btn btn--primary">Стоимость заказов</a>
+        <a href="{{ url_for('export_report', report_type='specs') }}" class="btn btn--outline">Стоимость по спецификациям</a>
+        <a href="{{ url_for('export_report', report_type='materials') }}" class="btn btn--outline">Потребность в материалах</a>
+        <a href="{{ url_for('export_report', report_type='items') }}" class="btn btn--outline">Номенклатура и цены</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Полная стоимость заказов покупателей</h2>
+    {% if rows %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>№ заказа</th><th>Дата</th><th>Заказчик</th><th>Полная стоимость, ₽</th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+            <td data-label="№ заказа">{{ r['номер_заказа'] }}</td>
+            <td data-label="Дата">{{ r['дата_заказа'] }}</td>
+            <td data-label="Заказчик">{{ r['заказчик'] }}</td>
+            <td data-label="Полная стоимость">{{ r['полная_стоимость']|money }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Нет заказов со строками</p>{% endif %}
+</div>
+{% endblock %}

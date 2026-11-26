@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}{{ title }} — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<p class="page-subtitle">{{ subtitle }}</p>
+
+<div class="card">
+    <form method="post" action="{{ action }}">
+        {{ csrf_field() }}
+        {% for f in fields %}
+        <div class="field">
+            <label for="{{ f.name }}">{{ f.label }}{% if f.required %} *{% endif %}</label>
+            {% if f.type == 'select' %}
+                {{ m.select(f.name, f.options, f.value, required=f.required) }}
+            {% else %}
+                <input type="{{ f.type }}" id="{{ f.name }}" name="{{ f.name }}" value="{{ f.value }}"
+                       {{ 'required' if f.required }}
+                       {% for k, v in f.attrs.items() %}{{ k }}="{{ v }}" {% endfor %}>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn--primary">{{ submit }}</button>
+            <a href="{{ back_url }}" class="btn btn--ghost">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

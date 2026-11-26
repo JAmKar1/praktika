@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Спецификация — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Спецификация: {{ spec['продукт'] }}</h1>
+<p class="page-subtitle">Себестоимость на единицу: <strong>{{ (spec['материалы'] + spec['операции'])|money }} ₽</strong>
+    (материалы {{ spec['материалы']|money }} ₽, операции {{ spec['операции']|money }} ₽)</p>
+
+<div class="card">
+    <div class="card-head"><h2>Изготовитель</h2>
+        <a href="{{ url_for('specs') }}" class="btn btn--ghost">← К списку</a></div>
+    {% if can_edit %}
+    <form method="post" action="{{ url_for('spec_set_maker', spec_id=spec_id) }}">
+        {{ csrf_field() }}
+        <div class="filters">
+            <div class="field">{{ m.select('maker_id', makers, maker_id) }}</div>
+            <button type="submit" class="btn btn--outline">Сохранить</button>
+            {{ m.del_form(url_for('spec_delete', spec_id=spec_id), 'Удалить спецификацию целиком?', 'Удалить спецификацию') }}
+        </div>
+    </form>
+    {% else %}<p>{{ spec['изготовитель'] }}</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Материалы на единицу продукции</h2>
+    {% if can_edit and free_materials %}
+    <form method="post" action="{{ url_for('spec_material_add', spec_id=spec_id) }}">
+        {{ csrf_field() }}
+        <div class="filters">
+            <div class="field"><label for="item_id">Материал</label>{{ m.select('item_id', free_materials) }}</div>
+            <div class="field"><label for="quantity">Количество</label><input type="number" id="quantity" name="quantity" min="0" step="any" required></div>
+            <button type="submit" class="btn btn--primary">Добавить</button>
+        </div>
+    </form>
+    {% endif %}
+    {% if materials %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Артикул</th><th>Материал</th><th>Количество</th><th>Ед.</th><th>Цена, ₽</th><th>Сумма, ₽</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for r in materials %}
+        <tr>
+            <td data-label="Артикул">{{ r['артикул'] or '—' }}</td>
+            <td data-label="Материал">{{ r['название'] }}</td>
+            <td data-label="Количество">{{ r['количество']|qty }}</td>
+            <td data-label="Ед.">{{ r['единица'] }}</td>
+            <td data-label="Цена">{% if r['цена'] is none %}<span class="badge badge--danger">нет цены</span>{% else %}{{ r['цена']|money }}{% endif %}</td>
+            <td data-label="Сумма">{{ ((r['цена'] or 0) * r['количество'])|money }}</td>
+            {% if can_edit %}<td>{{ m.del_form(url_for('spec_material_delete', spec_id=spec_id, item_id=r['id']), 'Убрать материал из спецификации?', 'Убрать') }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Материалы не добавлены</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Технологические операции</h2>
+    {% if can_edit and free_operations %}
+    <form method="post" action="{{ url_for('spec_operation_add', spec_id=spec_id) }}">
+        {{ csrf_field() }}
+        <div class="filters">
+            <div class="field"><label for="op_item">Операция</label>
+                <select name="item_id" id="op_item" required><option value="">— выберите —</option>
+                {% for v, l in free_operations %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></div>
+            <div class="field"><label for="norm">Норма времени, ч</label><input type="number" id="norm" name="norm" min="0" step="any" required></div>
+            <div class="field"><label for="op_qty">Количество</label><input type="number" id="op_qty" name="quantity" min="0" step="any" value="1" required></div>
+            <button type="submit" class="btn btn--primary">Добавить</button>
+        </div>
+    </form>
+    {% endif %}
+    {% if operations %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Операция</th><th>Норма времени, ч</th><th>Количество</th><th>Цена, ₽</th><th>Сумма, ₽</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for r in operations %}
+        <tr>
+            <td data-label="Операция">{{ r['название'] }}</td>
+            <td data-label="Норма времени">{{ r['норма_времени']|qty }}</td>
+            <td data-label="Количество">{{ r['количество']|qty }}</td>
+            <td data-label="Цена">{% if r['цена'] is none %}<span class="badge badge--danger">нет цены</span>{% else %}{{ r['цена']|money }}{% endif %}</td>
+            <td data-label="Сумма">{{ ((r['цена'] or 0) * r['количество'])|money }}</td>
+            {% if can_edit %}<td>{{ m.del_form(url_for('spec_operation_delete', spec_id=spec_id, item_id=r['id']), 'Убрать операцию из спецификации?', 'Убрать') }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Операции не добавлены</p>{% endif %}
+</div>
+{% endblock %}

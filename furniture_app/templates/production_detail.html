@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Заказ на производство — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Заказ на производство №{{ order['номер'] }} от {{ order['дата_запуска'] }}</h1>
+<p class="page-subtitle">Подразделение: {{ order['подразделение'] }}</p>
+
+<div class="card">
+    <div class="card-head"><h2>Продукция к выпуску</h2>
+        <div>
+            <a href="{{ url_for('production') }}" class="btn btn--ghost">← К списку</a>
+            {% if can_edit %}
+            <a href="{{ url_for('production_edit', order_id=order['id']) }}" class="btn btn--outline">Изменить заголовок</a>
+            {{ m.del_form(url_for('production_delete', order_id=order['id']), 'Удалить заказ вместе со строками?', 'Удалить заказ') }}
+            {% endif %}
+        </div>
+    </div>
+    {% if can_edit %}
+    <form method="post" action="{{ url_for('production_line_add', order_id=order['id']) }}">
+        {{ csrf_field() }}
+        <div class="filters">
+            <div class="field"><label for="product_id">Продукция</label>{{ m.select('product_id', products) }}</div>
+            <div class="field"><label for="quantity">Количество</label><input type="number" id="quantity" name="quantity" min="0" step="any" required></div>
+            <button type="submit" class="btn btn--primary">Добавить строку</button>
+        </div>
+    </form>
+    {% endif %}
+    {% if lines %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>№</th><th>Продукция</th><th>Количество</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for l in lines %}
+        <tr>
+            <td data-label="№">{{ l['номер_строки'] }}</td>
+            <td data-label="Продукция">{{ l['продукция'] }}{% if not l['есть_спец'] %} <span class="badge badge--warning">нет спецификации</span>{% endif %}</td>
+            <td data-label="Количество">{{ l['количество']|qty }}</td>
+            {% if can_edit %}<td>{{ m.del_form(url_for('production_line_delete', order_id=order['id'], line_no=l['номер_строки']), 'Удалить строку?') }}</td>{% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">В заказе нет строк</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Потребность в материалах</h2>
+    <p class="page-subtitle">Рассчитана по спецификациям: количество в заказе × норма расхода. Трудоёмкость операций: <strong>{{ hours|qty }} ч</strong></p>
+    {% if needs %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Артикул</th><th>Материал</th><th>Потребность</th><th>Ед.</th><th>Цена, ₽</th><th>Сумма, ₽</th></tr></thead>
+        <tbody>
+        {% for n in needs %}
+        <tr>
+            <td data-label="Артикул">{{ n['артикул'] or '—' }}</td>
+            <td data-label="Материал">{{ n['название'] }}</td>
+            <td data-label="Потребность">{{ n['потребность']|qty }}</td>
+            <td data-label="Ед.">{{ n['единица'] }}</td>
+            <td data-label="Цена">{% if n['цена'] is none %}<span class="badge badge--danger">нет цены</span>{% else %}{{ n['цена']|money }}{% endif %}</td>
+            <td data-label="Сумма">{{ ((n['цена'] or 0) * n['потребность'])|money }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Нет данных: добавьте продукцию со спецификацией</p>{% endif %}
+</div>
+{% endblock %}

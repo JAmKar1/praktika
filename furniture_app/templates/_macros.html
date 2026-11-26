@@ -1,0 +1,23 @@
+{% macro icon(d) -%}
+<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{ d|safe }}</svg>
+{%- endmacro %}
+
+{% macro nav(endpoint, key, label, d, page) -%}
+<a href="{{ url_for(endpoint) }}" class="{{ 'active' if page == key }}">{{ icon(d) }} {{ label }}</a>
+{%- endmacro %}
+
+{% macro del_form(action, text, label='Удалить') -%}
+<form method="post" action="{{ action }}" style="display:inline;" onsubmit="return confirm('{{ text }}');">
+    {{ csrf_field() }}
+    <button type="submit" class="btn btn--danger btn--sm">{{ label }}</button>
+</form>
+{%- endmacro %}
+
+{% macro select(name, options, selected='', placeholder='— выберите —', required=True) -%}
+<select name="{{ name }}" id="{{ name }}" {{ 'required' if required }}>
+    <option value="">{{ placeholder }}</option>
+    {% for value, label in options %}
+    <option value="{{ value }}" {{ 'selected' if value|string == selected|string }}>{{ label }}</option>
+    {% endfor %}
+</select>
+{%- endmacro %}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}МебельУчёт — Мебельное производство{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% import '_macros.html' as m with context %}
+{% block body %}
+<header class="topbar">
+    <button class="burger" id="burger" aria-label="Меню">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+        </svg>
+    </button>
+    <div class="logo">МебельУчёт<span>Мебельное производство</span></div>
+    <div class="topbar__user">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6 7-6s7 2.1 7 6"/>
+        </svg>
+        <span class="topbar__name">{{ current_user_login }}</span>
+        <span class="badge {% if current_user_role == 'admin' %}badge--admin{% elif current_user_role == 'viewer' %}badge--reader{% else %}badge--user{% endif %}">{{ role_titles.get(current_user_role, '') }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn--ghost" style="color:#fff;">Выход</a>
+    </div>
+</header>
+
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar__group">
+            <div class="sidebar__title">Работа</div>
+            {{ m.nav('dashboard', 'dashboard', 'Рабочий стол', '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>', page) }}
+            {{ m.nav('orders', 'orders', 'Заказы покупателей', '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7"/><path d="M8 11h7"/>', page) }}
+            {{ m.nav('production', 'production', 'Заказы на производство', '<path d="M3 20h18"/><path d="M5 20V9l5 3V9l5 3V5h4v15"/>', page) }}
+            {{ m.nav('specs', 'specs', 'Спецификации', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/>', page) }}
+        </div>
+        <div class="sidebar__group">
+            <div class="sidebar__title">Справочники</div>
+            {{ m.nav('items', 'items', 'Номенклатура и цены', '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>', page) }}
+            {{ m.nav('partners', 'partners', 'Контрагенты', '<circle cx="9" cy="8" r="3"/><path d="M2.5 19c0-3.3 2.9-5 6.5-5s6.5 1.7 6.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 4.5 1.5 4.5 4"/>', page) }}
+            {{ m.nav('dicts', 'dicts', 'Прочие справочники', '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/>', page) }}
+        </div>
+        <div class="sidebar__group">
+            <div class="sidebar__title">Аналитика</div>
+            {{ m.nav('reports', 'reports', 'Отчёты', '<line x1="5" y1="20" x2="5" y2="12"/><line x1="12" y1="20" x2="12" y2="6"/><line x1="19" y1="20" x2="19" y2="10"/><line x1="3" y1="20" x2="21" y2="20"/>', page) }}
+        </div>
+        {% if current_user_role == 'admin' %}
+        <div class="sidebar__group">
+            <div class="sidebar__title">Администрирование</div>
+            {{ m.nav('admin', 'admin', 'Пользователи', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6 7-6s7 2.1 7 6"/>', page) }}
+            {{ m.nav('add_user', 'add_user', 'Добавить пользователя', '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.9 3.1-6 7-6 1.5 0 2.8.3 3.9.9"/><line x1="18" y1="14" x2="18" y2="20"/><line x1="15" y1="17" x2="21" y2="17"/>', page) }}
+        </div>
+        {% endif %}
+        <div class="sidebar__group">
+            {{ m.nav('change_password', 'change_password', 'Смена пароля', '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', page) }}
+        </div>
+    </aside>
+
+    <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash flash--{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    var burger = document.getElementById('burger');
+    var sidebar = document.getElementById('sidebar');
+    if (burger && sidebar) {
+        burger.addEventListener('click', function () {
+            sidebar.classList.toggle('open');
+        });
+    }
+
+    function showToast(message) {
+        var toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        setTimeout(function () { toast.classList.remove('show'); }, 3000);
+    }
+
+    function initTabs() {
+        var tabs = document.querySelectorAll('.tab');
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                tabs.forEach(function (t) { t.classList.remove('active'); });
+                document.querySelectorAll('.tab-content').forEach(function (c) { c.classList.remove('active'); });
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.target).classList.add('active');
+            });
+        });
+    }
+    document.addEventListener('DOMContentLoaded', initTabs);
+</script>
+{% endblock %}
+</body>
+</html>

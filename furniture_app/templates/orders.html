@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Заказы покупателей — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Заказы покупателей</h1>
+<p class="page-subtitle">Сумма заказа, себестоимость и маржа</p>
+
+<div class="card">
+    <form method="get" action="{{ url_for('orders') }}">
+        <div class="filters">
+            <div class="field"><label for="search">Поиск</label>
+                <input type="text" id="search" name="search" value="{{ search }}" placeholder="Номер или контрагент"></div>
+            <button type="submit" class="btn btn--primary">Найти</button>
+            <a href="{{ url_for('orders') }}" class="btn btn--ghost">Сбросить</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head"><h2>Заказы ({{ rows|length }})</h2>
+        {% if can_edit %}<a href="{{ url_for('order_new') }}" class="btn btn--primary">Новый заказ</a>{% endif %}
+    </div>
+    {% if rows %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>№</th><th>Дата</th><th>Заказчик</th><th>Исполнитель</th><th>Строк</th><th>Сумма, ₽</th><th>Себестоимость, ₽</th><th>Маржа, ₽</th><th></th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+            <td data-label="№">{{ r['номер'] }}</td>
+            <td data-label="Дата">{{ r['дата_заказа'] }}</td>
+            <td data-label="Заказчик">{{ r['заказчик'] }}</td>
+            <td data-label="Исполнитель">{{ r['исполнитель'] }}</td>
+            <td data-label="Строк">{{ r['строк'] }}</td>
+            <td data-label="Сумма">{{ r['сумма']|money }}</td>
+            <td data-label="Себестоимость">{{ r['себестоимость']|money }}</td>
+            <td data-label="Маржа">{{ (r['сумма'] - r['себестоимость'])|money }}</td>
+            <td><a href="{{ url_for('order_detail', order_id=r['id']) }}" class="btn btn--outline btn--sm">Открыть</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Заказов не найдено</p>{% endif %}
+</div>
+{% endblock %}

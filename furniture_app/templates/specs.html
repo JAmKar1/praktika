@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Спецификации — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Спецификации</h1>
+<p class="page-subtitle">Состав изделий и стоимость материалов и операций на единицу продукции</p>
+
+<div class="card">
+    <div class="card-head"><h2>Список спецификаций ({{ rows|length }})</h2>
+        {% if can_edit %}<a href="{{ url_for('spec_new') }}" class="btn btn--primary">Новая спецификация</a>{% endif %}
+    </div>
+    {% if rows %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Продукция</th><th>Изготовитель</th><th>Материалы, ₽</th><th>Операции, ₽</th><th>Итого на ед., ₽</th><th></th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+            <td data-label="Продукция">{{ r['продукт'] }}</td>
+            <td data-label="Изготовитель">{{ r['изготовитель'] }}</td>
+            <td data-label="Материалы">{{ r['материалы']|money }}</td>
+            <td data-label="Операции">{{ r['операции']|money }}</td>
+            <td data-label="Итого"><strong>{{ (r['материалы'] + r['операции'])|money }}</strong></td>
+            <td><a href="{{ url_for('spec_detail', spec_id=r['код_спецификации']) }}" class="btn btn--outline btn--sm">Открыть</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Спецификаций пока нет</p>{% endif %}
+</div>
+{% endblock %}

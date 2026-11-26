@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Пользователи — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Пользователи системы</h1>
+<p class="page-subtitle">Управление учётными записями и блокировками</p>
+
+<div class="card">
+    <div class="card-head">
+        <h2>Список пользователей</h2>
+        <a href="{{ url_for('add_user') }}" class="btn btn--primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Добавить пользователя
+        </a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Логин</th>
+                    <th>Роль</th>
+                    <th>Статус</th>
+                    <th>Попыток</th>
+                    <th>Первый вход</th>
+                    <th>Последний вход</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td data-label="Логин">{{ u['login'] }}</td>
+                    <td data-label="Роль">
+                        {% if u['role'] == 'admin' %}
+                            <span class="badge badge--admin">Администратор</span>
+                        {% elif u['role'] == 'viewer' %}
+                            <span class="badge badge--reader">Наблюдатель</span>
+                        {% else %}
+                            <span class="badge badge--user">Сотрудник</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Статус">
+                        {% if u['is_blocked'] %}
+                            <span class="badge badge--danger">Заблокирован</span>
+                        {% else %}
+                            <span class="badge badge--success">Активен</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Попыток">{{ u['failed_attempts'] }}</td>
+                    <td data-label="Первый вход">
+                        {% if u['first_login'] %}
+                            <span class="badge badge--warning">Не выполнен</span>
+                        {% else %}
+                            <span class="badge badge--muted">Выполнен</span>
+                        {% endif %}
+                    </td>
+                    <td data-label="Последний вход">{{ u['last_login'] or '—' }}</td>
+                    <td data-label="Действия">
+                        <a href="{{ url_for('edit_user', user_id=u['id']) }}" class="btn btn--outline btn--sm">Изменить</a>
+                        {% if u['is_blocked'] %}
+                        <form method="post" action="{{ url_for('unblock_user', user_id=u['id']) }}" style="display:inline;">{{ csrf_field() }}
+                            <button type="submit" class="btn btn--outline btn--sm">Разблокировать</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="{{ url_for('reset_attempts', user_id=u['id']) }}" style="display:inline;">{{ csrf_field() }}
+                            <button type="submit" class="btn btn--ghost btn--sm">Сбросить попытки</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

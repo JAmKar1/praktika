@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Рабочий стол — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Рабочий стол</h1>
+<p class="page-subtitle">Сводка по мебельному производству</p>
+
+<div class="stats">
+    <div class="stat"><div class="stat__label">Заказов покупателей</div><div class="stat__value">{{ stats.orders }}</div></div>
+    <div class="stat"><div class="stat__label">Заказов на производство</div><div class="stat__value">{{ stats.production }}</div></div>
+    <div class="stat"><div class="stat__label">Спецификаций</div><div class="stat__value">{{ stats.specs }}</div></div>
+    <div class="stat"><div class="stat__label">Позиций номенклатуры</div><div class="stat__value">{{ stats['items'] }}</div></div>
+    <div class="stat"><div class="stat__label">Контрагентов</div><div class="stat__value">{{ stats.partners }}</div></div>
+</div>
+
+<div class="card">
+    <h2>Требуют внимания</h2>
+    <div class="attention">
+        <a href="{{ url_for('items') }}"><span class="badge {{ 'badge--danger' if no_price else 'badge--muted' }}">Материалов и операций без цены: {{ no_price }}</span></a>
+        <a href="{{ url_for('specs') }}"><span class="badge {{ 'badge--warning' if no_spec else 'badge--muted' }}">Продукции без спецификации: {{ no_spec }}</span></a>
+    </div>
+</div>
+
+{% if can_edit %}
+<div class="card">
+    <h2>Операции</h2>
+    <div class="operations">
+        <a href="{{ url_for('order_new') }}" class="btn btn--primary">Новый заказ покупателя</a>
+        <a href="{{ url_for('production_new') }}" class="btn btn--outline">Заказ на производство</a>
+        <a href="{{ url_for('spec_new') }}" class="btn btn--outline">Новая спецификация</a>
+        <a href="{{ url_for('item_new') }}" class="btn btn--outline">Добавить номенклатуру</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Последние заказы покупателей</h2>
+    {% if recent_orders %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>№</th><th>Дата</th><th>Заказчик</th><th>Сумма заказа, ₽</th><th>Себестоимость, ₽</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+        <tr>
+            <td data-label="№"><a href="{{ url_for('order_detail', order_id=o['id']) }}">{{ o['номер'] }}</a></td>
+            <td data-label="Дата">{{ o['дата_заказа'] }}</td>
+            <td data-label="Заказчик">{{ o['заказчик'] }}</td>
+            <td data-label="Сумма">{{ o['сумма']|money }}</td>
+            <td data-label="Себестоимость">{{ o['себестоимость']|money }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Заказов пока нет</p>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Журнал изменений</h2>
+    {% if journal %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Время</th><th>Операция</th><th>Детали</th><th>Сотрудник</th></tr></thead>
+        <tbody>
+        {% for j in journal %}
+        <tr>
+            <td data-label="Время">{{ j['created_at'] }}</td>
+            <td data-label="Операция">{{ j['operation'] }}</td>
+            <td data-label="Детали">{{ j['details'] or '—' }}</td>
+            <td data-label="Сотрудник">{{ j['employee'] or '—' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Операций пока нет</p>{% endif %}
+</div>
+{% endblock %}

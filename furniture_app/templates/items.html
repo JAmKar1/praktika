@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Номенклатура — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Номенклатура и цены</h1>
+<p class="page-subtitle">Продукция, материалы и технологические операции</p>
+
+<div class="card">
+    <form method="get" action="{{ url_for('items') }}">
+        <div class="filters">
+            <div class="field"><label for="search">Поиск</label>
+                <input type="text" id="search" name="search" value="{{ search }}" placeholder="Название или артикул"></div>
+            <div class="field"><label for="kind_id">Вид</label>
+                {{ m.select('kind_id', kinds, kind_id, placeholder='Все виды', required=False) }}</div>
+            <button type="submit" class="btn btn--primary">Найти</button>
+            <a href="{{ url_for('items') }}" class="btn btn--ghost">Сбросить</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head"><h2>Позиции ({{ rows|length }})</h2>
+        {% if can_edit %}<a href="{{ url_for('item_new') }}" class="btn btn--primary">Добавить позицию</a>{% endif %}
+    </div>
+    {% if rows %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Артикул</th><th>Название</th><th>Вид</th><th>Ед.</th><th>Цена, ₽</th>{% if can_edit %}<th>Действия</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+            <td data-label="Артикул">{{ r['артикул'] or '—' }}</td>
+            <td data-label="Название">{{ r['название'] }}</td>
+            <td data-label="Вид"><span class="badge {{ 'badge--success' if r['код_вида'] == 1 else 'badge--muted' }}">{{ r['вид'] }}</span></td>
+            <td data-label="Ед.">{{ r['единица'] }}</td>
+            <td data-label="Цена">
+                {% if r['цена'] is not none %}{{ r['цена']|money }}
+                {% elif r['код_вида'] != 1 %}<span class="badge badge--danger">нет цены</span>
+                {% else %}—{% endif %}
+            </td>
+            {% if can_edit %}
+            <td data-label="Действия">
+                <a href="{{ url_for('item_edit', item_id=r['код_номенклатуры']) }}" class="btn btn--outline btn--sm">Изменить</a>
+                {{ m.del_form(url_for('item_delete', item_id=r['код_номенклатуры']), 'Удалить позицию?') }}
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Ничего не найдено</p>{% endif %}
+</div>
+{% endblock %}

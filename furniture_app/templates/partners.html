@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Контрагенты — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Контрагенты</h1>
+<p class="page-subtitle">Поставщики, покупатели и собственные организации</p>
+
+<div class="card">
+    <form method="get" action="{{ url_for('partners') }}">
+        <div class="filters">
+            <div class="field"><label for="search">Поиск</label>
+                <input type="text" id="search" name="search" value="{{ search }}" placeholder="Наименование, ИНН или адрес"></div>
+            <div class="field"><label for="type_id">Тип</label>
+                {{ m.select('type_id', types, type_id, placeholder='Все типы', required=False) }}</div>
+            <button type="submit" class="btn btn--primary">Найти</button>
+            <a href="{{ url_for('partners') }}" class="btn btn--ghost">Сбросить</a>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-head"><h2>Список контрагентов ({{ rows|length }})</h2>
+        {% if can_edit %}<a href="{{ url_for('partner_new') }}" class="btn btn--primary">Добавить контрагента</a>{% endif %}
+    </div>
+    {% if rows %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Наименование</th><th>Тип</th><th>ИНН</th><th>Адрес</th><th>Телефон</th>{% if can_edit %}<th>Действия</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+            <td data-label="Наименование">{{ r['наименование'] }}</td>
+            <td data-label="Тип"><span class="badge badge--muted">{{ r['название_типа'] }}</span></td>
+            <td data-label="ИНН">{{ r['инн'] or '—' }}</td>
+            <td data-label="Адрес">{{ r['адрес'] or '—' }}</td>
+            <td data-label="Телефон">{{ r['телефон'] or '—' }}</td>
+            {% if can_edit %}
+            <td data-label="Действия">
+                <a href="{{ url_for('partner_edit', partner_id=r['код_контрагента']) }}" class="btn btn--outline btn--sm">Изменить</a>
+                {{ m.del_form(url_for('partner_delete', partner_id=r['код_контрагента']), 'Удалить контрагента?') }}
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Ничего не найдено</p>{% endif %}
+</div>
+{% endblock %}

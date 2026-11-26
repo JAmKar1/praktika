@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% block title %}Вход — МебельУчёт{% endblock %}
+{% block body %}
+<style>
+    .robot-check {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 12px 14px;
+        margin-bottom: 14px;
+        cursor: pointer;
+        user-select: none;
+        transition: border-color .15s;
+    }
+    .robot-check:hover { border-color: var(--accent); }
+    .robot-check input { width: 18px; height: 18px; cursor: pointer; }
+    .robot-check.done { border-color: var(--success); background: rgba(30, 126, 52, .05); }
+
+    .captcha-note { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+
+    .captcha-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 200;
+    }
+    .captcha-modal-overlay.open { display: flex; }
+
+    .captcha-modal {
+        background: var(--surface);
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, .25);
+        padding: 20px;
+        width: min(92vw, 360px);
+        text-align: center;
+    }
+    .captcha-modal h3 { font-size: 14px; margin-bottom: 12px; color: var(--primary); }
+
+    .captcha-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        background: var(--border);
+        border-radius: 8px;
+        width: min(80vw, 300px);
+        aspect-ratio: 1 / 1;
+        margin: 0 auto;
+    }
+    .captcha-piece {
+        background-color: #f2f2f2;
+        background-size: 100% 100%;
+        background-repeat: no-repeat;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: transform .15s, box-shadow .15s;
+    }
+    .captcha-piece:hover { box-shadow: 0 0 0 2px var(--accent); z-index: 1; }
+    .captcha-piece:focus-visible { outline: 2px solid var(--accent); z-index: 1; }
+    .captcha-piece.selected { box-shadow: 0 0 0 3px var(--warning); transform: scale(1.04); z-index: 2; }
+    .captcha-piece.piece-0 { background-image: url("{{ url_for('static', filename='img/piece-0.png') }}"); }
+    .captcha-piece.piece-1 { background-image: url("{{ url_for('static', filename='img/piece-1.png') }}"); }
+    .captcha-piece.piece-2 { background-image: url("{{ url_for('static', filename='img/piece-2.png') }}"); }
+    .captcha-piece.piece-3 { background-image: url("{{ url_for('static', filename='img/piece-3.png') }}"); }
+
+    .captcha-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .captcha-hint.ok { color: var(--success); font-weight: 600; }
+    .captcha-modal-actions { margin-top: 14px; display: flex; gap: 8px; justify-content: center; }
+</style>
+
+<div class="login-wrap">
+    <div class="login-card">
+        <div class="logo">МебельУчёт<span>Мебельное производство</span></div>
+        <p class="login-sub">Войдите, чтобы продолжить работу</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash flash--{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="post" action="{{ url_for('login') }}" id="loginForm">
+            {{ csrf_field() }}
+            <div class="field">
+                <label for="login">Логин</label>
+                <input type="text" id="login" name="login" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <div class="robot-check" id="robotCheck">
+                <input type="checkbox" id="robotCheckbox">
+                <label for="robotCheckbox" id="robotLabel">Я не робот</label>
+            </div>
+            <p class="captcha-note">После нажатия откроется проверка: соберите изображение из четырёх фрагментов</p>
+            <input type="hidden" name="puzzle_order" id="puzzleOrderField" value="">
+
+            <button type="submit" class="btn btn--primary btn--block">Войти</button>
+        </form>
+    </div>
+</div>
+
+<div class="captcha-modal-overlay" id="captchaOverlay" role="dialog" aria-modal="true" aria-labelledby="captchaTitle">
+    <div class="captcha-modal">
+        <h3 id="captchaTitle">Соберите изображение</h3>
+        <div class="captcha-grid" id="captchaGrid"></div>
+        <div class="captcha-hint" id="captchaHint">Кликните по двум фрагментам, чтобы поменять их местами</div>
+        <div class="captcha-modal-actions">
+            <button type="button" class="btn btn--outline" id="captchaCancelButton">Отмена</button>
+            <button type="button" class="btn btn--primary" id="captchaConfirmButton">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    var puzzleSlots = [];
+    var selectedSlot = null;
+    var puzzleConfirmed = false;
+
+    var puzzleGrid = document.getElementById('captchaGrid');
+    var puzzleHint = document.getElementById('captchaHint');
+    var puzzleOverlay = document.getElementById('captchaOverlay');
+    var puzzleOrderField = document.getElementById('puzzleOrderField');
+    var robotCheckBlock = document.getElementById('robotCheck');
+    var robotCheckbox = document.getElementById('robotCheckbox');
+    var robotLabel = document.getElementById('robotLabel');
+    var loginForm = document.getElementById('loginForm');
+
+    var DEFAULT_HINT = 'Кликните по двум фрагментам, чтобы поменять их местами';
+
+    function renderPuzzle() {
+        puzzleGrid.innerHTML = '';
+        puzzleSlots.forEach(function (pieceIndex, slot) {
+            var piece = document.createElement('div');
+            piece.className = 'captcha-piece piece-' + pieceIndex;
+            piece.dataset.slot = slot;
+            piece.tabIndex = 0;
+            piece.setAttribute('role', 'button');
+            piece.setAttribute('aria-label', 'Фрагмент ' + (slot + 1));
+            if (slot === selectedSlot) piece.classList.add('selected');
+            puzzleGrid.appendChild(piece);
+        });
+    }
+
+    function selectPiece(slot) {
+        if (selectedSlot === null) {
+            selectedSlot = slot;
+            puzzleHint.textContent = 'Выберите второй фрагмент';
+        } else if (selectedSlot === slot) {
+            selectedSlot = null;
+            puzzleHint.textContent = DEFAULT_HINT;
+        } else {
+            var swapBuffer = puzzleSlots[selectedSlot];
+            puzzleSlots[selectedSlot] = puzzleSlots[slot];
+            puzzleSlots[slot] = swapBuffer;
+            selectedSlot = null;
+            puzzleHint.textContent = DEFAULT_HINT;
+        }
+        renderPuzzle();
+    }
+
+    puzzleGrid.addEventListener('click', function (event) {
+        var piece = event.target.closest('.captcha-piece');
+        if (piece) selectPiece(parseInt(piece.dataset.slot, 10));
+    });
+
+    puzzleGrid.addEventListener('keydown', function (event) {
+        var piece = event.target.closest('.captcha-piece');
+        if (piece && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            selectPiece(parseInt(piece.dataset.slot, 10));
+        }
+    });
+
+    function resetRobotCheck() {
+        puzzleConfirmed = false;
+        puzzleOrderField.value = '';
+        robotLabel.textContent = 'Я не робот';
+        robotCheckBlock.classList.remove('done');
+        robotCheckbox.checked = false;
+    }
+
+    function openPuzzle() {
+        fetch('{{ url_for('captcha_new') }}', {credentials: 'same-origin'})
+            .then(function (response) {
+                if (!response.ok) throw new Error('puzzle request failed');
+                return response.json();
+            })
+            .then(function (data) {
+                puzzleSlots = data.order;
+                selectedSlot = null;
+                puzzleHint.textContent = DEFAULT_HINT;
+                renderPuzzle();
+                puzzleOverlay.classList.add('open');
+            })
+            .catch(function () {
+                robotCheckbox.checked = false;
+                alert('Не удалось загрузить проверку. Обновите страницу и повторите попытку.');
+            });
+    }
+
+    function closePuzzle() {
+        puzzleOverlay.classList.remove('open');
+        if (!puzzleConfirmed) robotCheckbox.checked = false;
+    }
+
+    robotCheckbox.addEventListener('click', function (event) {
+        event.preventDefault();
+        resetRobotCheck();
+        openPuzzle();
+    });
+
+    document.getElementById('captchaCancelButton').addEventListener('click', closePuzzle);
+
+    document.getElementById('captchaConfirmButton').addEventListener('click', function () {
+        puzzleOrderField.value = puzzleSlots.join(',');
+        puzzleConfirmed = true;
+        puzzleOverlay.classList.remove('open');
+        robotCheckbox.checked = true;
+        robotLabel.textContent = 'Проверка пройдена, можно входить';
+        robotCheckBlock.classList.add('done');
+    });
+
+    loginForm.addEventListener('submit', function (event) {
+        if (!puzzleConfirmed) {
+            event.preventDefault();
+            alert('Сначала пройдите проверку «Я не робот»: соберите изображение из фрагментов.');
+        }
+    });
+</script>
+{% endblock %}

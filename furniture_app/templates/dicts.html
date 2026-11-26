@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Справочники — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Справочники</h1>
+<p class="page-subtitle">Типы контрагентов, единицы измерения, виды номенклатуры, подразделения</p>
+
+<div class="tabs">
+    {% for d in data %}<button type="button" class="tab {{ 'active' if d.key == active }}" data-target="tab-{{ d.key }}">{{ d.title }}</button>{% endfor %}
+</div>
+
+{% for d in data %}
+<div class="tab-content card {{ 'active' if d.key == active }}" id="tab-{{ d.key }}">
+    <h2>{{ d.title }}</h2>
+    {% if can_edit %}
+    <form method="post" action="{{ url_for('dict_add', key=d.key) }}">
+        {{ csrf_field() }}
+        <div class="filters">
+            <div class="field"><label>Новая запись</label><input type="text" name="name" maxlength="120" required></div>
+            <button type="submit" class="btn btn--primary">Добавить</button>
+        </div>
+    </form>
+    {% endif %}
+    {% if d.rows %}
+    <div class="table-wrap"><table>
+        <thead><tr><th style="width:70px;">Код</th><th>Название</th>{% if can_edit %}<th>Действия</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for r in d.rows %}
+        <tr>
+            <td data-label="Код">{{ r['id'] }}</td>
+            {% if can_edit %}
+            <td data-label="Название">
+                <form method="post" action="{{ url_for('dict_rename', key=d.key, row_id=r['id']) }}" id="f-{{ d.key }}-{{ r['id'] }}">{{ csrf_field() }}
+                    <input type="text" name="name" value="{{ r['name'] }}" maxlength="120" required style="width:100%;">
+                </form>
+            </td>
+            <td data-label="Действия">
+                <button type="submit" form="f-{{ d.key }}-{{ r['id'] }}" class="btn btn--outline btn--sm">Сохранить</button>
+                {{ m.del_form(url_for('dict_delete', key=d.key, row_id=r['id']), 'Удалить запись?') }}
+            </td>
+            {% else %}
+            <td data-label="Название">{{ r['name'] }}</td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Записей нет</p>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

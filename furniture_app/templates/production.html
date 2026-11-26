@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% import '_macros.html' as m with context %}
+{% block title %}Заказы на производство — МебельУчёт{% endblock %}
+{% block content %}
+<h1 class="page-title">Заказы на производство</h1>
+<p class="page-subtitle">Запуск продукции в подразделениях</p>
+
+<div class="card">
+    <div class="card-head"><h2>Заказы ({{ rows|length }})</h2>
+        {% if can_edit %}<a href="{{ url_for('production_new') }}" class="btn btn--primary">Новый заказ</a>{% endif %}
+    </div>
+    {% if rows %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>№</th><th>Дата запуска</th><th>Подразделение</th><th>Строк</th><th>Всего единиц</th><th></th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+            <td data-label="№">{{ r['номер'] }}</td>
+            <td data-label="Дата запуска">{{ r['дата_запуска'] }}</td>
+            <td data-label="Подразделение">{{ r['подразделение'] }}</td>
+            <td data-label="Строк">{{ r['строк'] }}</td>
+            <td data-label="Всего единиц">{{ r['всего']|qty }}</td>
+            <td><a href="{{ url_for('production_detail', order_id=r['id']) }}" class="btn btn--outline btn--sm">Открыть</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+    {% else %}<p class="empty">Заказов на производство пока нет</p>{% endif %}
+</div>
+{% endblock %}
